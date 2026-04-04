@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bước 2 — Chọn Session</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 700; }
+        .main-card { max-width: 800px; margin: 0 auto; border: none;
+                     border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+        .main-card .card-header { border-radius: 12px 12px 0 0 !important;
+                                  background: #0d6efd; color: #fff;
+                                  padding: 1.2rem 1.5rem; }
+
+        /* Step indicator */
+        .step-indicator { display: flex; align-items: center;
+                          justify-content: center; margin-bottom: 2rem; }
+        .step { display: flex; flex-direction: column;
+                align-items: center; flex: 1; max-width: 140px; }
+        .step-circle { width: 34px; height: 34px; border-radius: 50%;
+                       display: flex; align-items: center; justify-content: center;
+                       font-weight: 600; font-size: .85rem;
+                       background: #dee2e6; color: #6c757d; }
+        .step.active .step-circle { background: #0d6efd; color: #fff; }
+        .step.done   .step-circle { background: #198754; color: #fff; }
+        .step-label  { font-size: .75rem; margin-top: 4px; color: #6c757d; }
+        .step.active .step-label { color: #0d6efd; font-weight: 600; }
+        .step.done   .step-label { color: #198754; }
+        .step-line   { flex: 1; height: 2px; background: #dee2e6;
+                       max-width: 60px; margin-bottom: 20px; }
+        .step-line.done { background: #198754; }
+
+        /* Session card */
+        .session-card { border: 2px solid #dee2e6; border-radius: 8px;
+                        padding: 1rem 1.2rem; transition: all .2s;
+                        cursor: pointer; background: #fff; }
+        .session-card:hover { border-color: #86b7fe; background: #f8fbff; }
+        .session-card.selected { border-color: #0d6efd; background: #e8f0fe; }
+        .session-card.disabled-card { opacity: .55; cursor: not-allowed;
+                                      background: #f8f9fa; }
+
+        .time-badge { background: #e9ecef; color: #495057; font-size: .78rem;
+                      padding: 2px 8px; border-radius: 12px; font-weight: 500; }
+        .track-badge-tech { background: #cfe2ff; color: #084298;
+                            font-size: .72rem; padding: 2px 8px; border-radius: 12px; }
+        .track-badge-mgmt { background: #d1e7dd; color: #0a3622;
+                            font-size: .72rem; padding: 2px 8px; border-radius: 12px; }
+        .room-text { font-size: .8rem; color: #6c757d; }
+
+        footer { background: #343a40; color: #adb5bd;
+                 padding: 1.5rem 0; margin-top: 3rem; font-size: .85rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-calendar-event me-2"></i>Event Workshop
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <a sec:authorize="hasRole('ADMIN')" class="btn btn-warning btn-sm text-dark"
+               th:href="@{/admin/dashboard}">
+                <i class="bi bi-shield-lock me-1"></i>Quản trị
+            </a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step done">
+            <div class="step-circle"><i class="bi bi-check"></i></div>
+            <div class="step-label">Thông tin</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step active">
+            <div class="step-circle">2</div>
+            <div class="step-label">Chọn Session</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-circle">3</div>
+            <div class="step-label">Giỏ hàng</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-circle">4</div>
+            <div class="step-label">Hoàn tất</div>
+        </div>
+    </div>
+
+    <!-- Card chính -->
+    <div class="card main-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-calendar3 me-2"></i>Bước 2: Chọn Sessions tham dự
+            </h5>
+            <!-- Hiển thị track đang chọn -->
+            <span th:if="${track == 'TECHNICAL'}"
+                  class="badge bg-light text-primary">
+                <i class="bi bi-code-slash me-1"></i>Technical Track
+            </span>
+            <span th:if="${track == 'MANAGEMENT'}"
+                  class="badge bg-light text-success">
+                <i class="bi bi-briefcase me-1"></i>Management Track
+            </span>
+        </div>
+        <div class="card-body p-4">
+
+            <form th:action="@{/registration/step2}" th:object="${selection}"
+                  method="post" id="sessionForm">
+
+                <!-- Track đã set trong controller (tránh dùng th:value cùng lúc với th:field) -->
+                <input type="hidden" th:field="*{track}">
+
+                <!-- Full Track option -->
+                <div class="alert alert-info d-flex align-items-center gap-3 mb-4">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox"
+                               th:field="*{fullTrack}" id="fullTrackCheck">
+                        <label class="form-check-label fw-semibold" for="fullTrackCheck">
+                            Chọn Full Track (tất cả sessions)
+                        </label>
+                    </div>
+                    <span class="text-muted small">
+                        — Tham dự toàn bộ
+                        <span th:text="${sessions.size()}"></span> sessions,
+                        không cần chọn thủ công.
+                    </span>
+                </div>
+
+                <!-- Danh sách sessions -->
+                <div id="sessionList">
+                    <p class="fw-semibold text-muted mb-2">
+                        Hoặc chọn từng session thủ công:
+                    </p>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div th:each="sess : ${sessions}"
+                             class="session-card" th:id="'card-' + ${sess.id}">
+                            <div class="d-flex align-items-start gap-3">
+
+                                <!-- Checkbox -->
+                                <div class="pt-1">
+                                    <input class="form-check-input session-checkbox"
+                                           type="checkbox"
+                                           name="selectedSessionIds"
+                                           th:value="${sess.id}"
+                                           th:id="'session-' + ${sess.id}"
+                                           style="width:1.1rem; height:1.1rem;">
+                                </div>
+
+                                <!-- Nội dung session -->
+                                <label th:for="'session-' + ${sess.id}"
+                                       class="flex-grow-1" style="cursor:pointer;">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <strong th:text="${sess.title}">Session Title</strong>
+                                        <span class="track-badge-tech"
+                                              th:if="${sess.track == 'TECHNICAL'}">
+                                            Technical
+                                        </span>
+                                        <span class="track-badge-mgmt"
+                                              th:if="${sess.track == 'MANAGEMENT'}">
+                                            Management
+                                        </span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 mt-1">
+                                        <span class="time-badge">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <span th:text="${sess.timeDisplay}"></span>
+                                        </span>
+                                        <span class="room-text">
+                                            <i class="bi bi-geo-alt me-1"></i>
+                                            Phòng <span th:text="${sess.roomNumber}"></span>
+                                        </span>
+                                        <span class="room-text">
+                                            <i class="bi bi-person me-1"></i>
+                                            <span th:text="${sess.speakerName}"></span>
+                                        </span>
+                                    </div>
+                                </label>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Không có session nào -->
+                    <div th:if="${sessions == null or sessions.isEmpty()}"
+                         class="text-center text-muted py-4">
+                        <i class="bi bi-calendar-x fs-2"></i>
+                        <p class="mt-2">Không có session nào cho track này.</p>
+                    </div>
+                </div>
+
+                <!-- Cảnh báo conflict -->
+                <div id="conflictWarning"
+                     class="alert alert-warning mt-3 d-none">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <strong>Cảnh báo:</strong> Có thể xảy ra trùng giờ giữa các session
+                    đã chọn. Hãy kiểm tra lại hoặc chọn "Full Track".
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/registration/step1" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4"
+                            id="submitBtn">
+                        Xem giỏ hàng <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <div class="container text-center">
+        <p class="mb-0">&copy; 2026 Event Workshop</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const fullTrackCheck  = document.getElementById('fullTrackCheck');
+    const sessionList     = document.getElementById('sessionList');
+    const checkboxes      = document.querySelectorAll('.session-checkbox');
+    const conflictWarning = document.getElementById('conflictWarning');
+
+    // Highlight card khi tick checkbox
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+            const card = document.getElementById('card-' + cb.value);
+            card.classList.toggle('selected', cb.checked);
+        });
+    });
+
+    // Full Track toggle
+    fullTrackCheck.addEventListener('change', () => {
+        const disabled = fullTrackCheck.checked;
+        checkboxes.forEach(cb => {
+            cb.disabled = disabled;
+            cb.checked  = false;
+            const card  = document.getElementById('card-' + cb.value);
+            card.classList.remove('selected');
+            card.classList.toggle('disabled-card', disabled);
+        });
+        conflictWarning.classList.add('d-none');
+    });
+
+    // Validate: phải chọn ít nhất 1 session hoặc Full Track
+    document.getElementById('sessionForm').addEventListener('submit', e => {
+        if (fullTrackCheck.checked) return; // OK
+        const anyChecked = [...checkboxes].some(cb => cb.checked);
+        if (!anyChecked) {
+            e.preventDefault();
+            alert('Vui lòng chọn ít nhất 1 session hoặc chọn Full Track!');
+        }
+    });
+</script>
+</body>
+</html>

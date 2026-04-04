@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sessions — Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f6f9; margin: 0; }
+        #sidebar { width: 230px; min-height: 100vh; background: #1e2a3a; color: #c9d1d9; flex-shrink: 0; }
+        #sidebar .brand { padding: 1.2rem 1.5rem; font-size: 1.05rem; font-weight: 700; color: #fff; border-bottom: 1px solid #2d3f52; display: flex; align-items: center; gap: .6rem; }
+        #sidebar .nav-section { font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: #6c757d; padding: 1rem 1.5rem .3rem; }
+        #sidebar .nav-link { color: #c9d1d9; padding: .6rem 1.5rem; display: flex; align-items: center; gap: .7rem; font-size: .9rem; }
+        #sidebar .nav-link:hover { background: #2d3f52; color: #fff; }
+        #sidebar .nav-link.active { background: #0d6efd; color: #fff; }
+        #main { flex: 1; display: flex; flex-direction: column; overflow: auto; }
+        #topbar { background: #fff; border-bottom: 1px solid #dee2e6; padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+        .content-area { padding: 1.5rem; }
+        .admin-table { background: #fff; border-radius: 10px; box-shadow: 0 1px 8px rgba(0,0,0,.07); overflow: hidden; }
+        .admin-table .table { margin: 0; font-size: .88rem; }
+        .admin-table .table thead { background: #f8f9fa; }
+        .admin-table .table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; color: #6c757d; border-bottom: 1px solid #dee2e6; font-weight: 600; }
+        .admin-table .card-header { background: #fff; border-bottom: 1px solid #dee2e6; padding: 1rem 1.2rem; font-weight: 600; }
+
+        /* Filter tabs */
+        .filter-tabs .btn { font-size: .85rem; }
+        .filter-tabs .btn.active { font-weight: 600; }
+
+        /* Timeline badge */
+        .time-block { background: #e8f0fe; color: #0d6efd; border-radius: 6px;
+                      padding: 3px 8px; font-size: .78rem; font-weight: 600;
+                      display: inline-block; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="brand"><i class="bi bi-calendar-event"></i> Admin Panel</div>
+    <div class="nav-section">Menu</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link" href="/admin/registrations"><i class="bi bi-ticket-perforated"></i> Đăng ký</a>
+        <a class="nav-link active" href="/admin/sessions"><i class="bi bi-calendar3"></i> Sessions</a>
+    </nav>
+    <div class="nav-section mt-3">Hệ thống</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/"><i class="bi bi-house"></i> Trang chủ</a>
+        <li class="nav-item list-unstyled">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-link border-0 bg-transparent w-100 text-start">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        </li>
+    </nav>
+</div>
+
+<!-- Main -->
+<div id="main">
+    <div id="topbar">
+        <span class="fw-semibold"><i class="bi bi-calendar3 me-1"></i>Quản lý Sessions</span>
+        <span class="text-muted small">
+            <i class="bi bi-person-circle me-1"></i>
+            <span sec:authentication="name">Admin</span>
+        </span>
+    </div>
+
+    <div class="content-area">
+
+        <!-- Filter theo track -->
+        <div class="d-flex gap-2 mb-3 filter-tabs">
+            <button class="btn btn-primary active" onclick="filterTrack('ALL', this)">
+                Tất cả
+                <span class="badge bg-white text-primary ms-1"
+                      th:text="${sessions.size()}"></span>
+            </button>
+            <button class="btn btn-outline-primary" onclick="filterTrack('TECHNICAL', this)">
+                <i class="bi bi-code-slash me-1"></i>Technical
+            </button>
+            <button class="btn btn-outline-success" onclick="filterTrack('MANAGEMENT', this)">
+                <i class="bi bi-briefcase me-1"></i>Management
+            </button>
+        </div>
+
+        <div class="admin-table">
+            <div class="card-header">
+                <i class="bi bi-calendar3 me-1"></i>Danh sách Sessions
+                — 15/04/2026
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="sessionTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên session</th>
+                            <th>Track</th>
+                            <th>Thời gian</th>
+                            <th>Phòng</th>
+                            <th>Diễn giả</th>
+                            <th>Sức chứa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${sessions}" th:data-track="${s.track}">
+                            <td class="text-muted" th:text="${s.id}"></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${s.title}">—</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary"
+                                      th:if="${s.track == 'TECHNICAL'}">
+                                    <i class="bi bi-code-slash me-1"></i>Technical
+                                </span>
+                                <span class="badge bg-success"
+                                      th:if="${s.track == 'MANAGEMENT'}">
+                                    <i class="bi bi-briefcase me-1"></i>Management
+                                </span>
+                            </td>
+                            <td>
+                                <span class="time-block">
+                                    <span th:text="${#temporals.format(s.startTime, 'HH:mm')}"></span>
+                                    –
+                                    <span th:text="${#temporals.format(s.endTime, 'HH:mm')}"></span>
+                                </span>
+                            </td>
+                            <td>
+                                <i class="bi bi-geo-alt text-muted me-1"></i>
+                                <span th:text="${s.roomNumber}">—</span>
+                            </td>
+                            <td>
+                                <i class="bi bi-person text-muted me-1"></i>
+                                <span th:text="${s.speakerName}">—</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${s.capacity != null}"
+                                      class="badge bg-light text-dark border"
+                                      th:text="${s.capacity} + ' chỗ'">
+                                </span>
+                                <span th:if="${s.capacity == null}"
+                                      class="text-muted small">Không giới hạn</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${sessions == null or sessions.isEmpty()}">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-calendar-x fs-3 d-block mb-1"></i>
+                                Không có session nào.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function filterTrack(track, btn) {
+        // Reset all buttons
+        document.querySelectorAll('.filter-tabs .btn').forEach(b => {
+            b.classList.remove('active');
+            // Restore outline style
+            if (!b.classList.contains('btn-primary') && !b.classList.contains('btn-outline-primary')
+                && !b.classList.contains('btn-outline-success')) return;
+        });
+        btn.classList.add('active');
+
+        // Filter rows
+        document.querySelectorAll('#sessionTable tbody tr[data-track]').forEach(row => {
+            if (track === 'ALL') {
+                row.style.display = '';
+            } else {
+                row.style.display = row.dataset.track === track ? '' : 'none';
+            }
+        });
+    }
+</script>
+</body>
+</html>

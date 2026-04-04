@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách đăng ký — Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f6f9; margin: 0; }
+        #sidebar { width: 230px; min-height: 100vh; background: #1e2a3a; color: #c9d1d9; flex-shrink: 0; }
+        #sidebar .brand { padding: 1.2rem 1.5rem; font-size: 1.05rem; font-weight: 700; color: #fff; border-bottom: 1px solid #2d3f52; display: flex; align-items: center; gap: .6rem; }
+        #sidebar .nav-section { font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: #6c757d; padding: 1rem 1.5rem .3rem; }
+        #sidebar .nav-link { color: #c9d1d9; padding: .6rem 1.5rem; display: flex; align-items: center; gap: .7rem; font-size: .9rem; }
+        #sidebar .nav-link:hover { background: #2d3f52; color: #fff; }
+        #sidebar .nav-link.active { background: #0d6efd; color: #fff; }
+        #main { flex: 1; display: flex; flex-direction: column; overflow: auto; }
+        #topbar { background: #fff; border-bottom: 1px solid #dee2e6; padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+        .content-area { padding: 1.5rem; }
+        .admin-table { background: #fff; border-radius: 10px; box-shadow: 0 1px 8px rgba(0,0,0,.07); overflow: hidden; }
+        .admin-table .table { margin: 0; font-size: .88rem; }
+        .admin-table .table thead { background: #f8f9fa; }
+        .admin-table .table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; color: #6c757d; border-bottom: 1px solid #dee2e6; font-weight: 600; }
+        .admin-table .card-header { background: #fff; border-bottom: 1px solid #dee2e6; padding: 1rem 1.2rem; font-weight: 600; }
+        .badge-completed { background: #d1e7dd; color: #0a3622; }
+        .badge-pending { background: #fff3cd; color: #664d03; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="brand"><i class="bi bi-calendar-event"></i> Admin Panel</div>
+    <div class="nav-section">Menu</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link active" href="/admin/registrations"><i class="bi bi-ticket-perforated"></i> Đăng ký</a>
+        <a class="nav-link" href="/admin/sessions"><i class="bi bi-calendar3"></i> Sessions</a>
+    </nav>
+    <div class="nav-section mt-3">Hệ thống</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/"><i class="bi bi-house"></i> Trang chủ</a>
+        <li class="nav-item list-unstyled">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-link border-0 bg-transparent w-100 text-start">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        </li>
+    </nav>
+</div>
+
+<!-- Main -->
+<div id="main">
+    <div id="topbar">
+        <span class="fw-semibold"><i class="bi bi-ticket-perforated me-1"></i>Quản lý đăng ký</span>
+        <span class="text-muted small">
+            <i class="bi bi-person-circle me-1"></i>
+            <span sec:authentication="name">Admin</span>
+        </span>
+    </div>
+
+    <div class="content-area">
+
+        <!-- Tìm kiếm nhanh -->
+        <div class="mb-3">
+            <input type="text" id="searchInput" class="form-control"
+                   placeholder="🔍  Tìm theo tên, email, track..." style="max-width: 380px;">
+        </div>
+
+        <div class="admin-table">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-list-ul me-1"></i>
+                    Tất cả đăng ký
+                    <span class="badge bg-secondary ms-1"
+                          th:text="${registrations.size()}">0</span>
+                </span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="regTable">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Họ tên / Email</th>
+                            <th>Công ty</th>
+                            <th>Track</th>
+                            <th>Sessions</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đăng ký</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="reg : ${registrations}">
+                            <td class="text-muted">#<span th:text="${reg.id}"></span></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${reg.user.fullName}">—</div>
+                                <div class="small text-muted" th:text="${reg.user.email}"></div>
+                            </td>
+                            <td class="small" th:text="${reg.user.companyName}">—</td>
+                            <td>
+                                <span class="badge bg-primary"
+                                      th:if="${reg.trackChosen == 'TECHNICAL'}">Technical</span>
+                                <span class="badge bg-success"
+                                      th:if="${reg.trackChosen == 'MANAGEMENT'}">Management</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border"
+                                      th:text="${reg.sessions.size()} + ' session'"></span>
+                            </td>
+                            <td class="fw-semibold"
+                                th:text="${#numbers.formatDecimal(reg.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            </td>
+                            <td>
+                                <span class="badge badge-completed"
+                                      th:if="${reg.status == 'COMPLETED'}">Hoàn tất</span>
+                                <span class="badge badge-pending"
+                                      th:if="${reg.status == 'PENDING'}">Chờ xử lý</span>
+                            </td>
+                            <td class="text-muted small"
+                                th:text="${#temporals.format(reg.registrationDate, 'dd/MM/yyyy HH:mm')}">
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/registrations/{id}(id=${reg.id})}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${registrations == null or registrations.isEmpty()}">
+                            <td colspan="9" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                Chưa có đăng ký nào.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- /content-area -->
+</div><!-- /main -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Tìm kiếm realtime phía client
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#regTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

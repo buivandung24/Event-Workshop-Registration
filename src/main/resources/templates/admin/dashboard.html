@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f6f9; margin: 0; }
+
+        /* Sidebar */
+        #sidebar { width: 230px; min-height: 100vh; background: #1e2a3a;
+                   color: #c9d1d9; flex-shrink: 0; }
+        #sidebar .brand { padding: 1.2rem 1.5rem; font-size: 1.05rem;
+                          font-weight: 700; color: #fff;
+                          border-bottom: 1px solid #2d3f52;
+                          display: flex; align-items: center; gap: .6rem; }
+        #sidebar .nav-section { font-size: .7rem; text-transform: uppercase;
+                                letter-spacing: .8px; color: #6c757d;
+                                padding: 1rem 1.5rem .3rem; }
+        #sidebar .nav-link { color: #c9d1d9; padding: .6rem 1.5rem;
+                              display: flex; align-items: center;
+                              gap: .7rem; font-size: .9rem; }
+        #sidebar .nav-link:hover  { background: #2d3f52; color: #fff; }
+        #sidebar .nav-link.active { background: #0d6efd; color: #fff; }
+
+        /* Main */
+        #main { flex: 1; display: flex; flex-direction: column; overflow: auto; }
+        #topbar { background: #fff; border-bottom: 1px solid #dee2e6;
+                  padding: .75rem 1.5rem;
+                  display: flex; align-items: center; justify-content: space-between; }
+        .content-area { padding: 1.5rem; }
+
+        /* Stat card */
+        .stat-card { border: none; border-radius: 10px;
+                     box-shadow: 0 1px 8px rgba(0,0,0,.07); }
+        .stat-icon { width: 48px; height: 48px; border-radius: 10px;
+                     display: flex; align-items: center;
+                     justify-content: center; font-size: 1.4rem; }
+        .stat-value { font-size: 1.8rem; font-weight: 700; }
+        .stat-label { font-size: .82rem; color: #6c757d; }
+
+        /* Table */
+        .admin-table { background: #fff; border-radius: 10px;
+                       box-shadow: 0 1px 8px rgba(0,0,0,.07); overflow: hidden; }
+        .admin-table .table { margin: 0; font-size: .88rem; }
+        .admin-table .table thead { background: #f8f9fa; }
+        .admin-table .table thead th { font-size: .78rem; text-transform: uppercase;
+                                        letter-spacing: .4px; color: #6c757d;
+                                        border-bottom: 1px solid #dee2e6; font-weight: 600; }
+        .admin-table .card-header { background: #fff; border-bottom: 1px solid #dee2e6;
+                                     padding: 1rem 1.2rem; font-weight: 600; }
+        .badge-completed { background: #d1e7dd; color: #0a3622; }
+        .badge-pending   { background: #fff3cd; color: #664d03; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="brand">
+        <i class="bi bi-calendar-event"></i> Admin Panel
+    </div>
+    <div class="nav-section">Menu</div>
+    <nav class="nav flex-column">
+        <a class="nav-link active" href="/admin/dashboard">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a class="nav-link" href="/admin/registrations">
+            <i class="bi bi-ticket-perforated"></i> Đăng ký
+        </a>
+        <a class="nav-link" href="/admin/sessions">
+            <i class="bi bi-calendar3"></i> Sessions
+        </a>
+    </nav>
+    <div class="nav-section mt-3">Hệ thống</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/">
+            <i class="bi bi-house"></i> Trang chủ
+        </a>
+        <li class="nav-item list-unstyled">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-link border-0 bg-transparent w-100 text-start">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        </li>
+    </nav>
+</div>
+
+<!-- Main -->
+<div id="main">
+    <!-- Topbar -->
+    <div id="topbar">
+        <span class="fw-semibold">Dashboard</span>
+        <span class="text-muted small">
+            <i class="bi bi-person-circle me-1"></i>
+            <span sec:authentication="name">Admin</span>
+        </span>
+    </div>
+
+    <div class="content-area">
+
+        <!-- Stat cards -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value text-primary"
+                                 th:text="${totalRegistrations}">0</div>
+                            <div class="stat-label">Tổng đăng ký</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value text-success"
+                                 th:text="${totalUsers}">0</div>
+                            <div class="stat-label">Người dùng</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card stat-card p-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value text-warning"
+                                 th:text="${totalSessions}">0</div>
+                            <div class="stat-label">Sessions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /row stats -->
+
+        <!-- Đăng ký gần đây -->
+        <div class="admin-table">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-1"></i>5 đăng ký gần đây</span>
+                <a href="/admin/registrations" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Họ tên</th>
+                            <th>Track</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đăng ký</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="reg : ${recentRegistrations}">
+                            <td class="text-muted">#<span th:text="${reg.id}"></span></td>
+                            <td>
+                                <span th:text="${reg.user.fullName}">—</span>
+                                <div class="small text-muted"
+                                     th:text="${reg.user.email}"></div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary"
+                                      th:if="${reg.trackChosen == 'TECHNICAL'}">
+                                    Technical
+                                </span>
+                                <span class="badge bg-success"
+                                      th:if="${reg.trackChosen == 'MANAGEMENT'}">
+                                    Management
+                                </span>
+                            </td>
+                            <td class="fw-semibold"
+                                th:text="${#numbers.formatDecimal(reg.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            </td>
+                            <td>
+                                <span class="badge badge-completed"
+                                      th:if="${reg.status == 'COMPLETED'}">
+                                    Hoàn tất
+                                </span>
+                                <span class="badge badge-pending"
+                                      th:if="${reg.status == 'PENDING'}">
+                                    Chờ xử lý
+                                </span>
+                            </td>
+                            <td class="text-muted small"
+                                th:text="${#temporals.format(reg.registrationDate, 'dd/MM/yyyy HH:mm')}">
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/registrations/{id}(id=${reg.id})}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${recentRegistrations == null or recentRegistrations.isEmpty()}">
+                            <td colspan="7" class="text-center text-muted py-3">
+                                Chưa có đăng ký nào.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div><!-- /admin-table -->
+
+    </div><!-- /content-area -->
+</div><!-- /main -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

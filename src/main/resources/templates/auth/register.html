@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản — Event Workshop</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f0f4f8; min-height: 100vh;
+               display: flex; flex-direction: column; }
+        .register-wrapper { flex: 1; display: flex;
+                            align-items: center; justify-content: center;
+                            padding: 2rem 1rem; }
+        .register-card { width: 100%; max-width: 520px; border: none;
+                         border-radius: 14px;
+                         box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+        .register-card .card-header { background: #0d6efd; color: white;
+                                      text-align: center;
+                                      border-radius: 14px 14px 0 0;
+                                      padding: 1.8rem 1rem 1.4rem; }
+        .register-card .card-body { padding: 2rem; }
+        footer { background: #343a40; color: #adb5bd;
+                 padding: 1rem 0; font-size: .85rem; text-align: center; }
+        .input-password { position: relative; }
+        .input-password .btn-eye {
+            position: absolute; right: 10px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; color: #6c757d;
+            padding: 0; line-height: 1; cursor: pointer;
+        }
+        .input-password .btn-eye:hover { color: #0d6efd; }
+        .input-password input { padding-right: 2.4rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="bi bi-calendar-event me-2"></i>Event Workshop
+        </a>
+    </div>
+</nav>
+
+<div class="register-wrapper">
+    <div class="card register-card">
+        <div class="card-header">
+            <i class="bi bi-person-plus-fill fs-2 mb-2 d-block"></i>
+            <h4 class="mb-0 fw-bold">Tạo tài khoản</h4>
+            <p class="mb-0 opacity-75 small mt-1">Điền thông tin để đăng ký tham dự</p>
+        </div>
+        <div class="card-body">
+
+            <!-- Thông báo lỗi chung -->
+            <div th:if="${error}" class="alert alert-danger py-2">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${user}" method="post" novalidate>
+
+                <!-- Thông tin cá nhân -->
+                <p class="text-muted small fw-semibold mb-2 mt-1">
+                    <i class="bi bi-person me-1"></i>Thông tin cá nhân
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Họ và tên <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" th:field="*{fullName}" class="form-control"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                           placeholder="Nguyễn Văn A">
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('fullName')}"
+                         th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Chức danh <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" th:field="*{professionalTitle}" class="form-control"
+                               th:classappend="${#fields.hasErrors('professionalTitle')} ? 'is-invalid'"
+                               placeholder="Software Engineer">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('professionalTitle')}"
+                             th:errors="*{professionalTitle}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Công ty <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" th:field="*{companyName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('companyName')} ? 'is-invalid'"
+                               placeholder="Tech Corp">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('companyName')}"
+                             th:errors="*{companyName}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Email <span class="text-danger">*</span>
+                    </label>
+                    <input type="email" th:field="*{email}" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           placeholder="example@email.com">
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('email')}"
+                         th:errors="*{email}"></div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Thông tin đăng nhập -->
+                <p class="text-muted small fw-semibold mb-2">
+                    <i class="bi bi-key me-1"></i>Thông tin đăng nhập
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Tên đăng nhập <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" th:field="*{username}" class="form-control"
+                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                           placeholder="vd: nguyenvana"
+                           autocomplete="username">
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('username')}"
+                         th:errors="*{username}"></div>
+                    <div class="form-text">Từ 4–30 ký tự, không dấu, không khoảng trắng.</div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Mật khẩu <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-password">
+                            <input type="password" th:field="*{password}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                   placeholder="Tối thiểu 6 ký tự"
+                                   id="pwdField"
+                                   autocomplete="new-password">
+                            <button type="button" class="btn-eye"
+                                    onclick="togglePwd('pwdField','eyeIcon1')">
+                                <i class="bi bi-eye" id="eyeIcon1"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('password')}"
+                             th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Xác nhận mật khẩu <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-password">
+                            <input type="password" th:field="*{confirmPassword}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                                   placeholder="Nhập lại mật khẩu"
+                                   id="pwdConfirmField"
+                                   autocomplete="new-password">
+                            <button type="button" class="btn-eye"
+                                    onclick="togglePwd('pwdConfirmField','eyeIcon2')">
+                                <i class="bi bi-eye" id="eyeIcon2"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('confirmPassword')}"
+                             th:errors="*{confirmPassword}"></div>
+                        <div class="form-text text-danger d-none" id="pwdMismatch">
+                            <i class="bi bi-x-circle me-1"></i>Mật khẩu không khớp
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i>Tạo tài khoản
+                </button>
+            </form>
+
+            <hr class="my-3">
+            <p class="text-center text-muted mb-0 small">
+                Đã có tài khoản?
+                <a href="/login" class="fw-semibold">Đăng nhập</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p class="mb-0">&copy; 2026 Event Workshop</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function togglePwd(fieldId, iconId) {
+        const field = document.getElementById(fieldId);
+        const icon  = document.getElementById(iconId);
+        const isHidden = field.type === 'password';
+        field.type = isHidden ? 'text' : 'password';
+        icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+
+    const pwdField   = document.getElementById('pwdField');
+    const pwdConfirm = document.getElementById('pwdConfirmField');
+    const mismatchEl = document.getElementById('pwdMismatch');
+
+    function checkMatch() {
+        const mismatch = pwdConfirm.value.length > 0
+                         && pwdField.value !== pwdConfirm.value;
+        mismatchEl.classList.toggle('d-none', !mismatch);
+        pwdConfirm.classList.toggle('is-invalid', mismatch);
+    }
+
+    pwdField.addEventListener('input', checkMatch);
+    pwdConfirm.addEventListener('input', checkMatch);
+</script>
+</body>
+</html>
